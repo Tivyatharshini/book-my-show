@@ -1,0 +1,1513 @@
+================================================================================
+                    BOOK MY SHOW - SYSTEM DESIGN DOCUMENT
+================================================================================
+
+PROJECT OVERVIEW:
+BookMyShow is an online movie ticket booking platform that allows users to browse
+movies, select theaters, choose seats, and make bookings for movies, events, and shows.
+
+================================================================================
+                        1. FUNCTIONAL REQUIREMENTS
+================================================================================
+
+1.1 USER MANAGEMENT
+-------------------
+1: User Registration
+    - Users can register using email, phone number, or social media accounts
+    - Email/phone verification required
+    - Support for guest checkout (limited features)
+
+2: User Authentication
+    - Login with email/phone and password
+    - login with Google Account
+    - Two-factor authentication (optional)
+    - Password reset functionality
+
+3: User Profile Management
+    - View and edit profile information
+    - Manage saved addresses
+    - View booking history
+    - Manage payment methods
+    - Notification preferences
+
+1.2 MOVIE & SHOW MANAGEMENT
+---------------------------
+2.1: Browse Movies
+    - List all currently showing movies
+    - List upcoming movies
+    - Filter by genre, language
+    - Search movies by name, cast, crew
+
+2.2: Movie Details
+    - Display movie information like title, description, duration, rating, cast, crew
+    - Show trailers and photos
+    - Display user reviews and ratings
+    - Show available languages and formats
+
+2.3: Events & Shows
+    - Filter by category, date, location
+    - View event details
+
+1.3 THEATER & SHOW TIMING MANAGEMENT
+------------------------------------
+3.1: Theater Selection
+    - List theaters showing selected movie
+    - Filter theaters by location, distance
+    - Display theater amenities (parking, food court, wheelchair access)
+    - Show available show timings per theater
+
+3.2: Show Timing Selection
+    - Display all available show times for selected date
+    - Show price for different seat categories
+    - Display seat availability status
+
+1.4 SEAT SELECTION & BOOKING
+----------------------------
+4.1: Seat Selection
+    - Display interactive seat layout
+    - Show available, booked, and selected seats
+    - Select multiple seats
+    - Display seat categories (Normal, Premium, VIP, Recliner)
+    - Show price for each seat category
+
+4.2: Booking Process
+    - Review booking details (movie, theater, timing, seats, price)
+    - Apply promo codes/offers
+    - Set booking expiration timer (typically 10 minutes)
+    - Hold selected seats during booking process
+
+4.3: Ticket Cancellation
+    - Cancel tickets before show timing (subject to policies)
+    - Process refunds
+    - Cancel individual tickets in group booking
+
+1.5 PAYMENT PROCESSING
+----------------------
+FR-1.5.1: Payment Methods
+    - Credit/Debit cards
+    - Net banking
+    - UPI
+    - Digital wallets (PayTM, PhonePe, Google Pay)
+    - Gift cards
+
+FR-1.5.2: Payment Processing
+    - Secure payment gateway integration
+    - Save payment methods (with user consent)
+    - Generate booking confirmation
+    - Send payment receipts
+
+FR-1.5.3: Refund Processing
+    - Process refunds for cancellations
+    - Handle partial refunds
+    - Track refund status
+
+1.6 BOOKING MANAGEMENT
+----------------------
+FR-1.6.1: Booking Confirmation
+    - Generate unique booking ID
+    - Send confirmation email/SMS
+    - Generate QR code/M-ticket
+    - Add to calendar option
+
+FR-1.6.2: View Bookings
+    - Display all bookings (past and upcoming)
+    - View booking details
+    - Download/share tickets
+    - Print tickets
+
+1.7 NOTIFICATIONS
+-----------------
+FR-1.7.1: Push Notifications
+    - Booking confirmation
+    - Reminder before show time
+    - New movie releases
+    - Special offers and promotions
+
+FR-1.7.2: Email Notifications
+    - Booking confirmation with ticket
+    - Cancellation confirmation
+    - Newsletter subscriptions
+
+FR-1.7.3: SMS Notifications
+    - OTP for verification
+    - Booking confirmation
+    - Show reminders
+
+1.8 REVIEWS & RATINGS
+---------------------
+FR-1.8.1: Submit Reviews
+    - Rate movies (1-5 stars)
+    - Write text reviews
+    - Edit/delete own reviews
+
+FR-1.8.2: View Reviews
+    - Display aggregated ratings
+    - Browse user reviews
+    - Filter reviews (most helpful, recent)
+    - Like/dislike reviews
+
+1.9 OFFERS & PROMOTIONS
+-----------------------
+FR-1.9.1: Apply Offers
+    - View available offers
+    - Apply promo codes
+    - Bank offers
+    - Cashback offers
+
+FR-1.9.2: Loyalty Program
+    - Earn points on bookings
+    - Redeem points for discounts
+    - View points balance
+
+1.10 ADMIN FUNCTIONS
+--------------------
+FR-1.10.1: Movie Management
+    - Add/edit/delete movies
+    - Manage movie metadata
+    - Upload media (posters, trailers)
+
+FR-1.10.2: Theater Management
+    - Add/edit/delete theaters
+    - Manage theater details and amenities
+    - Configure seat layouts
+
+FR-1.10.3: Show Management
+    - Create show schedules
+    - Set pricing for different seat categories
+    - Block/unblock seats
+
+FR-1.10.4: User Management
+    - View user accounts
+    - Handle user queries
+    - Manage permissions
+
+FR-1.10.5: Analytics & Reports
+    - View booking statistics
+    - Revenue reports
+    - Occupancy rates
+    - Popular movies/theaters
+
+================================================================================
+                      2. NON-FUNCTIONAL REQUIREMENTS
+================================================================================
+
+2.1 PERFORMANCE
+---------------
+NFR-2.1.1: Response Time
+    - Page load time < 2 seconds
+    - Search results < 1 second
+    - API response time < 500ms for 95% of requests
+
+NFR-2.1.2: Throughput
+    - Support 10,000+ concurrent users
+    - Handle 1000+ bookings per minute during peak times
+    - Process 500+ transactions per second
+
+NFR-2.1.3: Database Performance
+    - Query execution time < 100ms
+    - Support for read replicas
+    - Efficient indexing strategy
+
+2.2 SCALABILITY
+---------------
+NFR-2.2.1: Horizontal Scalability
+    - Ability to add more servers to handle increased load
+    - Stateless application servers
+    - Auto-scaling based on traffic
+
+NFR-2.2.2: Database Scalability
+    - Database sharding support
+    - Master-slave replication
+    - Caching layer (Redis/Memcached)
+
+NFR-2.2.3: Growth Support
+    - Support for adding new cities/regions
+    - Support for adding new theaters dynamically
+    - Handle seasonal traffic spikes (weekends, holidays)
+
+2.3 AVAILABILITY & RELIABILITY
+------------------------------
+NFR-2.3.1: Uptime
+    - 99.9% availability (max 8.76 hours downtime per year)
+    - Zero downtime deployments
+    - Graceful degradation during partial failures
+
+NFR-2.3.2: Disaster Recovery
+    - Regular automated backups (every 4 hours)
+    - Backup retention for 30 days
+    - RTO (Recovery Time Objective) < 1 hour
+    - RPO (Recovery Point Objective) < 15 minutes
+
+NFR-2.3.3: Fault Tolerance
+    - Circuit breaker pattern for external services
+    - Retry mechanisms with exponential backoff
+    - Fallback mechanisms for non-critical features
+
+2.4 SECURITY
+------------
+NFR-2.4.1: Authentication & Authorization
+    - Secure password storage (bcrypt/Argon2)
+    - JWT tokens for API authentication
+    - Role-based access control (RBAC)
+    - Session management with timeout
+
+NFR-2.4.2: Data Security
+    - Encryption at rest (AES-256)
+    - Encryption in transit (TLS 1.3)
+    - PCI DSS compliance for payment data
+    - Personal data encryption (PII)
+
+NFR-2.4.3: Application Security
+    - Protection against SQL injection
+    - XSS (Cross-Site Scripting) prevention
+    - CSRF (Cross-Site Request Forgery) protection
+    - Rate limiting to prevent abuse
+    - DDoS protection
+
+NFR-2.4.4: Payment Security
+    - PCI DSS Level 1 compliance
+    - Tokenization of card details
+    - 3D Secure authentication
+    - Fraud detection mechanisms
+
+2.5 USABILITY
+-------------
+NFR-2.5.1: User Interface
+    - Intuitive and responsive design
+    - Mobile-first approach
+    - Accessibility compliance (WCAG 2.1 Level AA)
+    - Support for multiple languages
+
+NFR-2.5.2: User Experience
+    - Booking completion in < 5 clicks
+    - Clear error messages
+    - Progress indicators for multi-step processes
+    - Auto-save functionality
+
+2.6 MAINTAINABILITY
+-------------------
+NFR-2.6.1: Code Quality
+    - Clean code principles
+    - Code coverage > 80%
+    - Automated testing (unit, integration, E2E)
+    - Code documentation
+
+NFR-2.6.2: Monitoring
+    - Application performance monitoring (APM)
+    - Error tracking and alerting
+    - Log aggregation and analysis
+    - Real-time metrics dashboard
+
+NFR-2.6.3: DevOps
+    - CI/CD pipeline
+    - Infrastructure as Code (IaC)
+    - Containerization (Docker)
+    - Orchestration (Kubernetes)
+
+2.7 COMPATIBILITY
+-----------------
+NFR-2.7.1: Browser Support
+    - Chrome (latest 2 versions)
+    - Firefox (latest 2 versions)
+    - Safari (latest 2 versions)
+    - Edge (latest 2 versions)
+
+NFR-2.7.2: Mobile Support
+    - iOS 13+
+    - Android 8.0+
+    - Responsive web design
+    - Progressive Web App (PWA)
+
+NFR-2.7.3: API Compatibility
+    - RESTful API design
+    - API versioning
+    - Backward compatibility
+
+2.8 COMPLIANCE & LEGAL
+----------------------
+NFR-2.8.1: Data Privacy
+    - GDPR compliance (for EU users)
+    - CCPA compliance (for California users)
+    - Right to deletion
+    - Data portability
+
+NFR-2.8.2: Regional Compliance
+    - Local tax regulations
+    - Entertainment industry regulations
+    - Age restriction enforcement
+
+================================================================================
+                        3. HIGH-LEVEL DESIGN (HLD)
+================================================================================
+
+3.1 SYSTEM ARCHITECTURE
+-----------------------
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                          CLIENT LAYER                                │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │
+│  │   Web App    │  │  Mobile App  │  │  Admin Panel │              │
+│  │  (React/     │  │  (iOS/       │  │              │              │
+│  │   Angular)   │  │   Android)   │  │              │              │
+│  └──────────────┘  └──────────────┘  └──────────────┘              │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                          CDN LAYER                                   │
+│         (Static Assets, Images, Videos)                              │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                      LOAD BALANCER                                   │
+│              (NGINX / AWS ALB / HAProxy)                             │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                      API GATEWAY                                     │
+│    (Authentication, Rate Limiting, Request Routing)                  │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    MICROSERVICES LAYER                               │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐              │
+│  │  User    │ │  Movie   │ │  Theater │ │ Booking  │              │
+│  │ Service  │ │ Service  │ │ Service  │ │ Service  │              │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘              │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐              │
+│  │ Payment  │ │ Notific. │ │  Search  │ │ Review   │              │
+│  │ Service  │ │ Service  │ │ Service  │ │ Service  │              │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘              │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                     MESSAGE QUEUE                                    │
+│              (RabbitMQ / Kafka / AWS SQS)                            │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                      DATA LAYER                                      │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐              │
+│  │ Primary  │ │  Cache   │ │  Search  │ │  Object  │              │
+│  │ Database │ │  Layer   │ │  Engine  │ │ Storage  │              │
+│  │(PostgreSQL│ │(Redis)   │ │(Elastic  │ │ (AWS S3) │              │
+│  │  /MySQL)  │ │          │ │ search)  │ │          │              │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘              │
+└─────────────────────────────────────────────────────────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                    EXTERNAL SERVICES                                 │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐              │
+│  │ Payment  │ │   SMS    │ │  Email   │ │  Maps    │              │
+│  │ Gateway  │ │ Gateway  │ │ Service  │ │   API    │              │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘              │
+└─────────────────────────────────────────────────────────────────────┘
+
+3.2 COMPONENT DESCRIPTIONS
+--------------------------
+
+3.2.1 Client Layer
+    - Web Application: React/Angular-based SPA
+    - Mobile Apps: Native iOS (Swift) and Android (Kotlin) apps
+    - Admin Panel: Management interface for administrators
+
+3.2.2 CDN Layer
+    - Serves static assets (images, CSS, JS)
+    - Reduces latency for geographically distributed users
+    - Caches movie posters, trailers, etc.
+
+3.2.3 API Gateway
+    - Single entry point for all client requests
+    - Handles authentication and authorization
+    - Rate limiting and throttling
+    - Request/response transformation
+    - API versioning
+
+3.2.4 Microservices
+    
+    User Service:
+    - User registration and authentication
+    - Profile management
+    - User preferences
+    
+    Movie Service:
+    - Movie catalog management
+    - Movie metadata (cast, crew, description)
+    - Movie search and filtering
+    
+    Theater Service:
+    - Theater information management
+    - Seat layout configuration
+    - Show schedule management
+    
+    Booking Service:
+    - Seat selection and reservation
+    - Booking creation and management
+    - Cancellation handling
+    - Seat locking mechanism
+    
+    Payment Service:
+    - Payment processing
+    - Integration with payment gateways
+    - Refund processing
+    - Transaction management
+    
+    Notification Service:
+    - Email notifications
+    - SMS notifications
+    - Push notifications
+    - Event-driven notification triggers
+    
+    Search Service:
+    - Full-text search for movies
+    - Autocomplete suggestions
+    - Filter and sort functionality
+    
+    Review Service:
+    - User reviews and ratings
+    - Review moderation
+    - Aggregated ratings calculation
+
+3.2.5 Message Queue
+    - Asynchronous task processing
+    - Event-driven architecture
+    - Decoupling of services
+    - Ensures reliable message delivery
+
+3.2.6 Data Layer
+    
+    Primary Database (PostgreSQL/MySQL):
+    - Stores structured data (users, bookings, movies, theaters)
+    - Master-slave replication for read scalability
+    - Database sharding for write scalability
+    
+    Cache Layer (Redis):
+    - Caches frequently accessed data
+    - Session management
+    - Seat availability caching
+    - Reduces database load
+    
+    Search Engine (Elasticsearch):
+    - Full-text search indexing
+    - Fast search queries
+    - Faceted search support
+    
+    Object Storage (AWS S3):
+    - Stores media files (posters, trailers, QR codes)
+    - Backup storage
+    - Static asset storage
+
+3.2.7 External Services
+    - Payment Gateways (Stripe, Razorpay, PayPal)
+    - SMS Gateway (Twilio, AWS SNS)
+    - Email Service (SendGrid, AWS SES)
+    - Maps API (Google Maps) for location services
+
+3.3 DATA FLOW DIAGRAMS
+----------------------
+
+3.3.1 Booking Flow:
+
+User → Web/Mobile App → API Gateway → Booking Service
+                                           ↓
+                        Check Seat Availability (Cache/DB)
+                                           ↓
+                        Lock Seats (Distributed Lock - Redis)
+                                           ↓
+                        Create Booking Record (Pending)
+                                           ↓
+                        → Payment Service → Payment Gateway
+                                           ↓
+                        Payment Success/Failure
+                                           ↓
+                        Update Booking Status
+                                           ↓
+                        Release Lock / Confirm Booking
+                                           ↓
+                        → Notification Service
+                                           ↓
+                        Send Confirmation (Email/SMS)
+
+3.3.2 Search Flow:
+
+User → Enter Search Query → API Gateway → Search Service
+                                              ↓
+                            Check Cache (Redis)
+                                              ↓
+                            Cache Hit? → Return Results
+                                              ↓
+                            Cache Miss? → Query Elasticsearch
+                                              ↓
+                            Fetch Movie Details (Database)
+                                              ↓
+                            Cache Results → Return to User
+
+3.4 SCALING STRATEGIES
+----------------------
+
+3.4.1 Database Scaling:
+    - Read Replicas: Multiple read replicas for read-heavy operations
+    - Sharding: Partition data based on geography or movie ID
+    - Connection Pooling: Optimize database connections
+    - Caching: Reduce database queries with Redis
+
+3.4.2 Application Scaling:
+    - Horizontal Scaling: Add more application servers
+    - Auto-Scaling: Scale based on CPU, memory, or request metrics
+    - Microservices: Independent scaling of services
+    - Stateless Design: No server-side session state
+
+3.4.3 Caching Strategy:
+    - Cache movie catalog (TTL: 1 hour)
+    - Cache theater information (TTL: 24 hours)
+    - Cache seat availability (TTL: 30 seconds)
+    - Cache user sessions (TTL: based on inactivity)
+
+3.5 SECURITY ARCHITECTURE
+-------------------------
+
+3.5.1 Network Security:
+    - VPC (Virtual Private Cloud) isolation
+    - Security groups and network ACLs
+    - WAF (Web Application Firewall)
+    - DDoS protection
+
+3.5.2 Application Security:
+    - OAuth 2.0 / JWT for authentication
+    - HTTPS everywhere (TLS 1.3)
+    - Input validation and sanitization
+    - OWASP Top 10 mitigation
+
+3.5.3 Data Security:
+    - Encryption at rest (database, backups)
+    - Encryption in transit (TLS)
+    - Tokenization of sensitive data (cards)
+    - PII data masking in logs
+
+================================================================================
+                        4. LOW-LEVEL DESIGN (LLD)
+================================================================================
+
+4.1 DATABASE SCHEMA
+-------------------
+
+4.1.1 Users Table:
+CREATE TABLE users (
+    user_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(20) UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100),
+    date_of_birth DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    is_verified BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    INDEX idx_email (email),
+    INDEX idx_phone (phone)
+);
+
+4.1.2 Movies Table:
+CREATE TABLE movies (
+    movie_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    duration_minutes INT NOT NULL,
+    release_date DATE NOT NULL,
+    language VARCHAR(50) NOT NULL,
+    genre VARCHAR(100),
+    rating VARCHAR(10),
+    poster_url VARCHAR(500),
+    trailer_url VARCHAR(500),
+    director VARCHAR(255),
+    cast TEXT,
+    status ENUM('upcoming', 'now_showing', 'archived') DEFAULT 'upcoming',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_status (status),
+    INDEX idx_release_date (release_date),
+    FULLTEXT idx_title_description (title, description)
+);
+
+4.1.3 Theaters Table:
+CREATE TABLE theaters (
+    theater_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    address TEXT NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    state VARCHAR(100) NOT NULL,
+    pincode VARCHAR(10) NOT NULL,
+    latitude DECIMAL(10, 8),
+    longitude DECIMAL(11, 8),
+    contact_number VARCHAR(20),
+    total_screens INT NOT NULL,
+    amenities JSON,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_city (city),
+    INDEX idx_location (latitude, longitude)
+);
+
+4.1.4 Screens Table:
+CREATE TABLE screens (
+    screen_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    theater_id BIGINT NOT NULL,
+    screen_name VARCHAR(100) NOT NULL,
+    total_seats INT NOT NULL,
+    screen_type ENUM('2D', '3D', 'IMAX', '4DX') DEFAULT '2D',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (theater_id) REFERENCES theaters(theater_id) ON DELETE CASCADE,
+    INDEX idx_theater (theater_id)
+);
+
+4.1.5 Seats Table:
+CREATE TABLE seats (
+    seat_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    screen_id BIGINT NOT NULL,
+    seat_number VARCHAR(10) NOT NULL,
+    row_name VARCHAR(5) NOT NULL,
+    seat_type ENUM('normal', 'premium', 'vip', 'recliner') DEFAULT 'normal',
+    status ENUM('available', 'blocked') DEFAULT 'available',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (screen_id) REFERENCES screens(screen_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_seat (screen_id, seat_number),
+    INDEX idx_screen (screen_id)
+);
+
+4.1.6 Shows Table:
+CREATE TABLE shows (
+    show_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    movie_id BIGINT NOT NULL,
+    screen_id BIGINT NOT NULL,
+    show_date DATE NOT NULL,
+    show_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    base_price DECIMAL(10, 2) NOT NULL,
+    status ENUM('scheduled', 'ongoing', 'completed', 'cancelled') DEFAULT 'scheduled',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (movie_id) REFERENCES movies(movie_id) ON DELETE CASCADE,
+    FOREIGN KEY (screen_id) REFERENCES screens(screen_id) ON DELETE CASCADE,
+    INDEX idx_movie (movie_id),
+    INDEX idx_screen (screen_id),
+    INDEX idx_show_date (show_date),
+    INDEX idx_composite (movie_id, show_date, screen_id)
+);
+
+4.1.7 Show_Seats Table:
+CREATE TABLE show_seats (
+    show_seat_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    show_id BIGINT NOT NULL,
+    seat_id BIGINT NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    status ENUM('available', 'locked', 'booked') DEFAULT 'available',
+    locked_at TIMESTAMP NULL,
+    locked_by BIGINT NULL,
+    FOREIGN KEY (show_id) REFERENCES shows(show_id) ON DELETE CASCADE,
+    FOREIGN KEY (seat_id) REFERENCES seats(seat_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_show_seat (show_id, seat_id),
+    INDEX idx_show (show_id),
+    INDEX idx_status (status),
+    INDEX idx_locked (locked_by, locked_at)
+);
+
+4.1.8 Bookings Table:
+CREATE TABLE bookings (
+    booking_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    booking_reference VARCHAR(50) UNIQUE NOT NULL,
+    user_id BIGINT NOT NULL,
+    show_id BIGINT NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    discount_amount DECIMAL(10, 2) DEFAULT 0.00,
+    final_amount DECIMAL(10, 2) NOT NULL,
+    booking_status ENUM('pending', 'confirmed', 'cancelled', 'expired') DEFAULT 'pending',
+    payment_status ENUM('pending', 'completed', 'failed', 'refunded') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (show_id) REFERENCES shows(show_id) ON DELETE CASCADE,
+    INDEX idx_user (user_id),
+    INDEX idx_show (show_id),
+    INDEX idx_status (booking_status),
+    INDEX idx_reference (booking_reference)
+);
+
+4.1.9 Booking_Seats Table:
+CREATE TABLE booking_seats (
+    booking_seat_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    booking_id BIGINT NOT NULL,
+    show_seat_id BIGINT NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (booking_id) REFERENCES bookings(booking_id) ON DELETE CASCADE,
+    FOREIGN KEY (show_seat_id) REFERENCES show_seats(show_seat_id) ON DELETE CASCADE,
+    INDEX idx_booking (booking_id)
+);
+
+4.1.10 Payments Table:
+CREATE TABLE payments (
+    payment_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    booking_id BIGINT NOT NULL,
+    payment_method ENUM('card', 'upi', 'netbanking', 'wallet') NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    payment_status ENUM('pending', 'success', 'failed', 'refunded') DEFAULT 'pending',
+    transaction_id VARCHAR(255) UNIQUE,
+    payment_gateway VARCHAR(50),
+    payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    refund_amount DECIMAL(10, 2) DEFAULT 0.00,
+    refund_date TIMESTAMP NULL,
+    FOREIGN KEY (booking_id) REFERENCES bookings(booking_id) ON DELETE CASCADE,
+    INDEX idx_booking (booking_id),
+    INDEX idx_transaction (transaction_id),
+    INDEX idx_status (payment_status)
+);
+
+4.1.11 Reviews Table:
+CREATE TABLE reviews (
+    review_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    movie_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    rating DECIMAL(2, 1) NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    review_text TEXT,
+    helpful_count INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (movie_id) REFERENCES movies(movie_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    UNIQUE KEY unique_user_movie_review (user_id, movie_id),
+    INDEX idx_movie (movie_id),
+    INDEX idx_user (user_id)
+);
+
+4.1.12 Offers Table:
+CREATE TABLE offers (
+    offer_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    offer_code VARCHAR(50) UNIQUE NOT NULL,
+    description TEXT,
+    discount_type ENUM('percentage', 'fixed') NOT NULL,
+    discount_value DECIMAL(10, 2) NOT NULL,
+    max_discount DECIMAL(10, 2),
+    min_booking_amount DECIMAL(10, 2),
+    valid_from DATE NOT NULL,
+    valid_until DATE NOT NULL,
+    usage_limit INT,
+    usage_per_user INT DEFAULT 1,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_code (offer_code),
+    INDEX idx_validity (valid_from, valid_until)
+);
+
+4.2 CLASS DIAGRAMS
+------------------
+
+4.2.1 User Management Classes:
+
+class User {
+    - userId: Long
+    - email: String
+    - phone: String
+    - passwordHash: String
+    - firstName: String
+    - lastName: String
+    - dateOfBirth: Date
+    - isVerified: Boolean
+    - isActive: Boolean
+    - createdAt: Timestamp
+    - updatedAt: Timestamp
+    
+    + register(): Boolean
+    + login(credentials: Credentials): Token
+    + updateProfile(data: UserData): Boolean
+    + verifyEmail(token: String): Boolean
+    + resetPassword(newPassword: String): Boolean
+    + getBookingHistory(): List<Booking>
+}
+
+class UserService {
+    - userRepository: UserRepository
+    - authService: AuthService
+    - emailService: EmailService
+    
+    + registerUser(userData: UserData): User
+    + authenticateUser(credentials: Credentials): Token
+    + updateUserProfile(userId: Long, data: UserData): User
+    + sendVerificationEmail(userId: Long): Boolean
+    + verifyUserEmail(token: String): Boolean
+}
+
+4.2.2 Movie Management Classes:
+
+class Movie {
+    - movieId: Long
+    - title: String
+    - description: String
+    - durationMinutes: Integer
+    - releaseDate: Date
+    - language: String
+    - genre: String
+    - rating: String
+    - posterUrl: String
+    - trailerUrl: String
+    - director: String
+    - cast: String
+    - status: MovieStatus
+    
+    + getDetails(): MovieDetails
+    + getShows(city: String, date: Date): List<Show>
+    + getReviews(): List<Review>
+    + getAverageRating(): Double
+}
+
+class MovieService {
+    - movieRepository: MovieRepository
+    - showRepository: ShowRepository
+    - cacheService: CacheService
+    
+    + getAllMovies(filters: MovieFilters): List<Movie>
+    + getMovieById(movieId: Long): Movie
+    + searchMovies(query: String): List<Movie>
+    + getUpcomingMovies(): List<Movie>
+    + getNowShowingMovies(city: String): List<Movie>
+}
+
+4.2.3 Theater Management Classes:
+
+class Theater {
+    - theaterId: Long
+    - name: String
+    - address: String
+    - city: String
+    - state: String
+    - pincode: String
+    - latitude: Double
+    - longitude: Double
+    - totalScreens: Integer
+    - amenities: JSON
+    
+    + getScreens(): List<Screen>
+    + getShows(date: Date): List<Show>
+    + getDistance(userLocation: Location): Double
+}
+
+class Screen {
+    - screenId: Long
+    - theaterId: Long
+    - screenName: String
+    - totalSeats: Integer
+    - screenType: ScreenType
+    
+    + getSeats(): List<Seat>
+    + getSeatLayout(): SeatLayout
+}
+
+class Seat {
+    - seatId: Long
+    - screenId: Long
+    - seatNumber: String
+    - rowName: String
+    - seatType: SeatType
+    - status: SeatStatus
+    
+    + isAvailable(): Boolean
+    + block(): Boolean
+    + release(): Boolean
+}
+
+4.2.4 Booking Management Classes:
+
+class Booking {
+    - bookingId: Long
+    - bookingReference: String
+    - userId: Long
+    - showId: Long
+    - totalAmount: Decimal
+    - discountAmount: Decimal
+    - finalAmount: Decimal
+    - bookingStatus: BookingStatus
+    - paymentStatus: PaymentStatus
+    - expiresAt: Timestamp
+    
+    + confirmBooking(): Boolean
+    + cancelBooking(): Boolean
+    + getTickets(): List<Ticket>
+    + applyOffer(offerCode: String): Boolean
+}
+
+class BookingService {
+    - bookingRepository: BookingRepository
+    - seatLockService: SeatLockService
+    - paymentService: PaymentService
+    - notificationService: NotificationService
+    
+    + createBooking(bookingRequest: BookingRequest): Booking
+    + lockSeats(showId: Long, seatIds: List<Long>): Boolean
+    + releaseSeats(showId: Long, seatIds: List<Long>): Boolean
+    + confirmBooking(bookingId: Long, paymentId: Long): Booking
+    + cancelBooking(bookingId: Long): Boolean
+    + getBookingDetails(bookingId: Long): Booking
+}
+
+class SeatLockService {
+    - redisClient: RedisClient
+    - lockTimeout: Integer = 600 // 10 minutes
+    
+    + acquireLock(showSeatId: Long, userId: Long): Boolean
+    + releaseLock(showSeatId: Long, userId: Long): Boolean
+    + extendLock(showSeatId: Long, userId: Long): Boolean
+    + isLocked(showSeatId: Long): Boolean
+    + cleanupExpiredLocks(): void
+}
+
+4.2.5 Payment Management Classes:
+
+class Payment {
+    - paymentId: Long
+    - bookingId: Long
+    - paymentMethod: PaymentMethod
+    - amount: Decimal
+    - paymentStatus: PaymentStatus
+    - transactionId: String
+    - paymentGateway: String
+    - paymentDate: Timestamp
+    
+    + processPayment(): Boolean
+    + verifyPayment(): Boolean
+    + initiateRefund(): Boolean
+}
+
+class PaymentService {
+    - paymentRepository: PaymentRepository
+    - paymentGateway: PaymentGateway
+    - bookingService: BookingService
+    
+    + initiatePayment(paymentRequest: PaymentRequest): Payment
+    + verifyPayment(transactionId: String): Boolean
+    + processRefund(paymentId: Long, amount: Decimal): Boolean
+    + handlePaymentCallback(data: CallbackData): void
+}
+
+class PaymentGateway {
+    <<interface>>
+    + createPaymentIntent(amount: Decimal): PaymentIntent
+    + verifyPayment(transactionId: String): PaymentStatus
+    + initiateRefund(transactionId: String, amount: Decimal): RefundStatus
+}
+
+4.2.6 Notification Classes:
+
+class NotificationService {
+    - emailService: EmailService
+    - smsService: SmsService
+    - pushNotificationService: PushNotificationService
+    - messageQueue: MessageQueue
+    
+    + sendBookingConfirmation(booking: Booking): void
+    + sendCancellationConfirmation(booking: Booking): void
+    + sendReminder(booking: Booking): void
+    + sendOTP(user: User, otp: String): void
+}
+
+class EmailService {
+    - emailProvider: EmailProvider
+    - templateEngine: TemplateEngine
+    
+    + sendEmail(to: String, subject: String, body: String): Boolean
+    + sendTemplateEmail(to: String, template: String, data: Map): Boolean
+}
+
+4.3 API DESIGN
+--------------
+
+4.3.1 User APIs:
+
+POST /api/v1/users/register
+Request Body:
+{
+    "email": "user@example.com",
+    "phone": "+1234567890",
+    "password": "securePassword123",
+    "firstName": "John",
+    "lastName": "Doe"
+}
+Response: 201 Created
+{
+    "userId": 12345,
+    "email": "user@example.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+
+POST /api/v1/users/login
+Request Body:
+{
+    "email": "user@example.com",
+    "password": "securePassword123"
+}
+Response: 200 OK
+{
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 3600,
+    "user": {
+        "userId": 12345,
+        "email": "user@example.com",
+        "firstName": "John",
+        "lastName": "Doe"
+    }
+}
+
+GET /api/v1/users/{userId}/profile
+Response: 200 OK
+{
+    "userId": 12345,
+    "email": "user@example.com",
+    "phone": "+1234567890",
+    "firstName": "John",
+    "lastName": "Doe",
+    "dateOfBirth": "1990-05-15"
+}
+
+4.3.2 Movie APIs:
+
+GET /api/v1/movies?city={city}&status={status}&page={page}&limit={limit}
+Response: 200 OK
+{
+    "movies": [
+        {
+            "movieId": 1,
+            "title": "Inception",
+            "description": "A mind-bending thriller...",
+            "duration": 148,
+            "releaseDate": "2010-07-16",
+            "language": "English",
+            "genre": "Sci-Fi, Thriller",
+            "rating": "PG-13",
+            "posterUrl": "https://cdn.example.com/inception.jpg",
+            "averageRating": 4.8
+        }
+    ],
+    "totalCount": 50,
+    "page": 1,
+    "limit": 20
+}
+
+GET /api/v1/movies/{movieId}
+Response: 200 OK
+{
+    "movieId": 1,
+    "title": "Inception",
+    "description": "A mind-bending thriller...",
+    "duration": 148,
+    "releaseDate": "2010-07-16",
+    "language": "English",
+    "genre": "Sci-Fi, Thriller",
+    "rating": "PG-13",
+    "posterUrl": "https://cdn.example.com/inception.jpg",
+    "trailerUrl": "https://cdn.example.com/inception-trailer.mp4",
+    "director": "Christopher Nolan",
+    "cast": ["Leonardo DiCaprio", "Joseph Gordon-Levitt"],
+    "averageRating": 4.8,
+    "totalReviews": 2500
+}
+
+GET /api/v1/movies/{movieId}/shows?city={city}&date={date}
+Response: 200 OK
+{
+    "theaters": [
+        {
+            "theaterId": 1,
+            "theaterName": "PVR Cinemas",
+            "address": "Phoenix Mall, Lower Parel",
+            "distance": 2.5,
+            "shows": [
+                {
+                    "showId": 101,
+                    "showTime": "10:30 AM",
+                    "screenName": "Screen 2",
+                    "screenType": "3D",
+                    "availableSeats": 45,
+                    "price": {
+                        "normal": 200,
+                        "premium": 350,
+                        "vip": 500
+                    }
+                }
+            ]
+        }
+    ]
+}
+
+4.3.3 Booking APIs:
+
+GET /api/v1/shows/{showId}/seats
+Response: 200 OK
+{
+    "showId": 101,
+    "movieTitle": "Inception",
+    "theaterName": "PVR Cinemas",
+    "screenName": "Screen 2",
+    "showTime": "10:30 AM",
+    "seatLayout": {
+        "rows": [
+            {
+                "rowName": "A",
+                "seats": [
+                    {
+                        "showSeatId": 1001,
+                        "seatNumber": "A1",
+                        "seatType": "normal",
+                        "price": 200,
+                        "status": "available"
+                    },
+                    {
+                        "showSeatId": 1002,
+                        "seatNumber": "A2",
+                        "seatType": "normal",
+                        "price": 200,
+                        "status": "booked"
+                    }
+                ]
+            }
+        ]
+    }
+}
+
+POST /api/v1/bookings
+Request Body:
+{
+    "showId": 101,
+    "seatIds": [1001, 1003, 1004],
+    "offerCode": "FIRST50"
+}
+Response: 201 Created
+{
+    "bookingId": 5001,
+    "bookingReference": "BMS123456789",
+    "showDetails": {
+        "movieTitle": "Inception",
+        "theaterName": "PVR Cinemas",
+        "showTime": "10:30 AM",
+        "showDate": "2025-12-20"
+    },
+    "seats": ["A1", "A3", "A4"],
+    "totalAmount": 600,
+    "discountAmount": 50,
+    "finalAmount": 550,
+    "expiresAt": "2025-12-17T10:30:00Z",
+    "status": "pending"
+}
+
+POST /api/v1/bookings/{bookingId}/confirm
+Request Body:
+{
+    "paymentMethod": "card",
+    "paymentDetails": {
+        "token": "tok_visa_1234567890"
+    }
+}
+Response: 200 OK
+{
+    "bookingId": 5001,
+    "bookingReference": "BMS123456789",
+    "paymentStatus": "completed",
+    "bookingStatus": "confirmed",
+    "qrCode": "https://cdn.example.com/qr/BMS123456789.png",
+    "tickets": [
+        {
+            "seatNumber": "A1",
+            "ticketNumber": "BMS123456789-1"
+        }
+    ]
+}
+
+GET /api/v1/bookings/{bookingId}
+Response: 200 OK
+{
+    "bookingId": 5001,
+    "bookingReference": "BMS123456789",
+    "movieTitle": "Inception",
+    "theaterName": "PVR Cinemas",
+    "showDate": "2025-12-20",
+    "showTime": "10:30 AM",
+    "seats": ["A1", "A3", "A4"],
+    "totalAmount": 600,
+    "finalAmount": 550,
+    "bookingStatus": "confirmed",
+    "paymentStatus": "completed",
+    "qrCode": "https://cdn.example.com/qr/BMS123456789.png"
+}
+
+DELETE /api/v1/bookings/{bookingId}
+Response: 200 OK
+{
+    "bookingId": 5001,
+    "status": "cancelled",
+    "refundAmount": 495,
+    "refundStatus": "processing",
+    "message": "Your booking has been cancelled. Refund will be processed in 5-7 business days."
+}
+
+4.3.4 Review APIs:
+
+POST /api/v1/movies/{movieId}/reviews
+Request Body:
+{
+    "rating": 4.5,
+    "reviewText": "Amazing movie! Great visuals and storyline."
+}
+Response: 201 Created
+{
+    "reviewId": 9001,
+    "movieId": 1,
+    "userId": 12345,
+    "userName": "John Doe",
+    "rating": 4.5,
+    "reviewText": "Amazing movie! Great visuals and storyline.",
+    "createdAt": "2025-12-17T10:00:00Z"
+}
+
+GET /api/v1/movies/{movieId}/reviews?page={page}&limit={limit}&sort={sort}
+Response: 200 OK
+{
+    "reviews": [
+        {
+            "reviewId": 9001,
+            "userName": "John Doe",
+            "rating": 4.5,
+            "reviewText": "Amazing movie! Great visuals and storyline.",
+            "helpfulCount": 15,
+            "createdAt": "2025-12-17T10:00:00Z"
+        }
+    ],
+    "totalCount": 2500,
+    "averageRating": 4.8,
+    "page": 1,
+    "limit": 20
+}
+
+4.4 ALGORITHMS
+--------------
+
+4.4.1 Seat Locking Algorithm (Distributed Lock):
+
+Algorithm: Acquire Seat Lock
+Input: showSeatId, userId, lockDuration (default: 600 seconds)
+Output: Boolean (success/failure)
+
+1. Generate lock key: "seat_lock:{showSeatId}"
+2. Try to set lock in Redis:
+   - SET lock_key userId EX lockDuration NX
+   - NX ensures lock is set only if it doesn't exist
+3. If SET successful:
+   - Return True (lock acquired)
+4. If SET failed:
+   - Check existing lock owner: GET lock_key
+   - If owner is same as userId:
+     - Extend lock: EXPIRE lock_key lockDuration
+     - Return True
+   - Else:
+     - Return False (seat locked by another user)
+
+Algorithm: Release Seat Lock
+Input: showSeatId, userId
+Output: Boolean (success/failure)
+
+1. Generate lock key: "seat_lock:{showSeatId}"
+2. Check lock owner: GET lock_key
+3. If owner matches userId:
+   - Delete lock: DEL lock_key
+   - Return True
+4. Else:
+   - Return False (cannot release lock owned by another user)
+
+Algorithm: Cleanup Expired Locks
+Execute: Every 60 seconds (background job)
+
+1. Scan all locks with pattern: "seat_lock:*"
+2. For each lock:
+   - Check TTL: TTL lock_key
+   - If TTL <= 0:
+     - Lock expired, update show_seat status to 'available'
+   - If TTL > 0:
+     - Lock still valid, skip
+
+4.4.2 Seat Availability Caching:
+
+Algorithm: Get Available Seats for Show
+Input: showId
+Output: List<ShowSeat>
+
+1. Generate cache key: "show_seats:{showId}"
+2. Check cache: GET cache_key
+3. If cache hit:
+   - Deserialize and return seat data
+4. If cache miss:
+   - Query database:
+     SELECT * FROM show_seats 
+     WHERE show_id = showId AND status = 'available'
+   - Cache result with TTL = 30 seconds
+   - Return seat data
+
+Algorithm: Invalidate Seat Cache
+Input: showId
+Trigger: On booking confirmation or cancellation
+
+1. Generate cache key: "show_seats:{showId}"
+2. Delete cache: DEL cache_key
+3. Next request will fetch fresh data from database
+
+4.4.3 Search Ranking Algorithm:
+
+Algorithm: Rank Movie Search Results
+Input: searchQuery, userLocation, currentDate
+Output: Ranked list of movies
+
+1. Perform full-text search in Elasticsearch:
+   - Match query on title, description, cast, crew
+   - Get relevance score from Elasticsearch
+
+2. Apply boosting factors:
+   - Recency boost: (currentDate - releaseDate) <= 30 days → +10%
+   - Rating boost: averageRating >= 4.0 → +15%
+   - Popularity boost: totalBookings > threshold → +20%
+   - Location boost: Movie showing in nearby theaters → +25%
+
+3. Calculate final score:
+   finalScore = elasticsearchScore * (1 + boostFactors)
+
+4. Sort results by finalScore (descending)
+5. Return top N results
+
+4.4.4 Dynamic Pricing Algorithm (Future Enhancement):
+
+Algorithm: Calculate Dynamic Seat Price
+Input: basePrice, showTime, currentTime, occupancyRate, dayOfWeek
+Output: dynamicPrice
+
+1. Calculate time factor:
+   - If (showTime - currentTime) < 2 hours → timeFactor = 1.2
+   - If (showTime - currentTime) < 24 hours → timeFactor = 1.1
+   - Else → timeFactor = 1.0
+
+2. Calculate occupancy factor:
+   - If occupancyRate > 80% → occupancyFactor = 1.3
+   - If occupancyRate > 60% → occupancyFactor = 1.15
+   - Else → occupancyFactor = 1.0
+
+3. Calculate day factor:
+   - If weekend (Fri, Sat, Sun) → dayFactor = 1.2
+   - Else → dayFactor = 1.0
+
+4. Calculate final price:
+   dynamicPrice = basePrice * timeFactor * occupancyFactor * dayFactor
+   dynamicPrice = ROUND(dynamicPrice, 2)
+
+5. Return dynamicPrice
+
+4.5 DESIGN PATTERNS USED
+------------------------
+
+4.5.1 Singleton Pattern:
+    - Database Connection Pool
+    - Cache Client (Redis)
+    - Configuration Manager
+
+4.5.2 Factory Pattern:
+    - Payment Gateway Factory (creates specific gateway instances)
+    - Notification Factory (creates email/SMS/push notification handlers)
+
+4.5.3 Strategy Pattern:
+    - Payment Strategy (different payment methods)
+    - Pricing Strategy (normal, dynamic, promotional)
+
+4.5.4 Observer Pattern:
+    - Event-driven notifications
+    - Booking status changes trigger notifications
+
+4.5.5 Repository Pattern:
+    - Data access abstraction
+    - Separation of business logic from data access
+
+4.5.6 Circuit Breaker Pattern:
+    - Protect against failures in external services
+    - Fallback mechanisms for payment gateway, SMS, email
+
+4.5.7 CQRS Pattern (Command Query Responsibility Segregation):
+    - Separate read and write operations
+    - Optimize read queries with caching
+    - Write operations update database and invalidate cache
+
+================================================================================
+                            5. DEPLOYMENT ARCHITECTURE
+================================================================================
+
+5.1 INFRASTRUCTURE
+------------------
+
+5.1.1 Cloud Provider: AWS (Amazon Web Services)
+
+5.1.2 Components:
+    - Compute: EC2 instances / ECS (Elastic Container Service) / EKS (Kubernetes)
+    - Load Balancer: Application Load Balancer (ALB)
+    - Database: RDS PostgreSQL (Multi-AZ deployment)
+    - Cache: ElastiCache Redis (Cluster mode)
+    - Storage: S3 for media files
+    - CDN: CloudFront
+    - Message Queue: SQS / SNS
+    - Monitoring: CloudWatch
+    - Logging: CloudWatch Logs / ELK Stack
+
+5.1.3 Deployment Strategy:
+    - Blue-Green Deployment for zero-downtime releases
+    - Canary Deployment for gradual rollout
+    - Auto-scaling groups for handling traffic spikes
+    - Multi-region deployment for disaster recovery
+
+================================================================================
+                            6. MONITORING & OBSERVABILITY
+================================================================================
+
+6.1 METRICS TO MONITOR
+----------------------
+    - Application Metrics:
+        * Request rate (requests per second)
+        * Response time (p50, p95, p99)
+        * Error rate (4xx, 5xx errors)
+        * Booking success rate
+        * Payment success rate
+    
+    - Infrastructure Metrics:
+        * CPU utilization
+        * Memory utilization
+        * Disk I/O
+        * Network throughput
+        * Database connections
+    
+    - Business Metrics:
+        * Total bookings per hour/day
+        * Revenue per hour/day
+        * Conversion rate (visitors to bookings)
+        * Average booking value
+        * Customer acquisition cost
+
+6.2 LOGGING
+-----------
+    - Centralized logging with ELK Stack (Elasticsearch, Logstash, Kibana)
+    - Structured logging (JSON format)
+    - Log levels: DEBUG, INFO, WARN, ERROR
+    - Correlation IDs for request tracing
+
+6.3 ALERTING
+------------
+    - Set up alerts for:
+        * High error rates (> 5%)
+        * Slow response times (> 2 seconds)
+        * Database connection pool exhaustion
+        * High CPU/Memory usage (> 80%)
+        * Payment gateway failures
+        * Low seat availability cache hit rate
+
+================================================================================
+                            END OF DOCUMENT
+================================================================================
